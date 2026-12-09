@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 1
+names: ['person']
+
+roboflow:
+  workspace: seriess-workspace-onpor
+  project: 261209_woori-kqal4
+  version: 1
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/seriess-workspace-onpor/261209_woori-kqal4/dataset/1
