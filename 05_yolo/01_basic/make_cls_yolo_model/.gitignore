@@ -1,0 +1,12 @@
+# 학습 결과·가중치 (용량 큼, 필요한 그림은 results/ 에 복사해 둠)
+runs/
+*.pt
+*.cache
+
+# 이미지 데이터 (얼굴 사진 초상권)
+dataset/
+raw/
+
+# Python
+__pycache__/
+*.pyc
