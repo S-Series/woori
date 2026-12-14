@@ -1,6 +1,19 @@
-# YOLO 실행 결과, 모델 가중치
+# YOLO 실행 결과
 runs/
+
+# 모델 가중치 (사전학습 모델, 학습 결과 모델)
 *.pt
+*.pth
+*.onnx
+*.engine
+*.safetensors
+
+# 학습 데이터 (이미지, 라벨)
+# 데이터 설정(data.yaml)과 데이터셋 안내 README는 남겨 둔다.
+dataset/
+04_data/yolov11/*/
+04_data/test/
+04_data/captured_images/
 
 # 실습과 관계없는 파일
 *.exe
