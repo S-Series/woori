@@ -1,0 +1,11 @@
+# YOLO 실행 결과, 모델 가중치
+runs/
+*.pt
+
+# 실습과 관계없는 파일
+*.exe
+*.hwp
+
+# Python
+__pycache__/
+*.pyc
