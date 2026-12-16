@@ -7,6 +7,7 @@ runs/
 *.onnx
 *.engine
 *.safetensors
+clip_*.ts
 
 # 학습 데이터 (이미지, 라벨)
 # 데이터 설정(data.yaml)과 데이터셋 안내 README는 남겨 둔다.
@@ -15,9 +16,17 @@ dataset/
 04_data/test/
 04_data/captured_images/
 
+# 실행 결과 이미지, 예제 다운로드 데이터
+output_result.jpg
+sahi/
+demo_data/
+
 # 실습과 관계없는 파일
 *.exe
 *.hwp
+
+# API 키
+.env
 
 # Python
 __pycache__/
