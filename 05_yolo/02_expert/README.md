@@ -9,6 +9,10 @@
 | v05a_03_alaram | 사람/차 감지되면 메일 알림 | `solutions.SecurityAlarm` |
 | v05a_04_blur | 얼굴 자동 블러 | `solutions.ObjectBlurrer` + 얼굴 모델 |
 | v05a_05_distance | 클릭한 두 객체 사이 거리 | `solutions.DistanceCalculation` |
+| v05a_07_region | 다각형 영역별 객체 수 세기 | `solutions.RegionCounter` |
+| v05a_08_get_region | 화면 클릭해서 영역 좌표 따기 | `cv2.setMouseCallback` |
+| v05a_09_inandout | 선을 넘어가는 객체 IN/OUT 카운트 | `solutions.ObjectCounter` |
+| v05a_13_speed | 차량 속도 추정 | `solutions.SpeedEstimator` |
 
 공통 구조는 다 같음.
 
@@ -39,3 +43,30 @@ $env:ALARM_TO_EMAIL = "받는 메일"
 $env:ALARM_APP_PASSWORD = "앱 비밀번호"
 python 05_yolo/02_expert/v05a_03_alaram.py
 ```
+
+## 작은 객체 탐지 (SAHI)
+
+큰 이미지를 잘게 잘라서 각각 추론한 뒤 합치면, 멀리 있는 작은 차도 잡힘.
+
+| 파일 | 내용 |
+|---|---|
+| v05a_10_sahi_setup | 예제 이미지 받기 (`demo_data/`) |
+| v05a_11_sahi_basic | 자르지 않고 그냥 추론 → `sahi/result_org` |
+| v05a_12_sahi_slice | 잘라서 추론(`get_sliced_prediction`) (작성 중, 모델 불러오기까지) |
+
+## 분할 · 기타
+
+| 파일 | 내용 | 사용한 것 |
+|---|---|---|
+| v05a_14_sam | 이미지 전체를 자동 분할, 추론 시간 측정 | `SAM("sam_b.pt")` |
+| v05a_15_fast_sam | 글(`texts="candle"`)로 원하는 것만 분할 | `FastSAM("FastSAM-s.pt")` |
+| v05a_16_search | 글로 이미지 검색하는 웹 앱 | `solutions.SearchApp` |
+| v05a_17_streamlit | 웹에서 업로드/웹캠 추론 | `solutions.Inference` |
+
+```bash
+streamlit run 05_yolo/02_expert/v05a_17_streamlit.py
+```
+
+- 영역 좌표는 v05a_08로 클릭해서 따고, 반시계 방향으로 찍음
+- SAHI는 조각 수만큼 추론해서 느림. 작은 객체가 많을 때만 씀
+- SAM은 정확하지만 느리고, FastSAM은 빠르고 글로 대상 지정 가능
