@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공학용 계산기</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+  }
+  .calc { width: 400px; max-width: 96vw; padding: 20px; border-radius: 24px;
+    background: #1e293b; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .title { color: #94a3b8; font-size: 13px; }
+  #mode { height: 28px; padding: 0 12px; font-size: 13px; border-radius: 14px; background: #0f172a; color: #38bdf8; }
+  .display { background: #0f172a; border-radius: 14px; padding: 14px 16px; margin-bottom: 16px;
+    text-align: right; min-height: 96px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .expr { color: #64748b; font-size: 15px; min-height: 22px; word-break: break-all; }
+  .result { color: #f1f5f9; font-size: 36px; font-weight: 600; word-break: break-all; }
+  .keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  button { height: 50px; border: 0; border-radius: 12px; font-size: 17px; cursor: pointer;
+    background: #334155; color: #f1f5f9; transition: transform .05s, filter .15s; }
+  button:hover { filter: brightness(1.2); }
+  button:active { transform: scale(.94); }
+  .sci { background: #0e7490; font-size: 15px; }
+  .op { background: #f59e0b; color: #1e293b; font-weight: 700; }
+  .fn { background: #475569; }
+  .eq { background: #22c55e; color: #052e16; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="calc">
+  <div class="top"><span class="title">공학용 계산기</span><button id="mode">DEG</button></div>
+  <div class="display">
+    <div class="expr" id="expr"></div>
+    <div class="result" id="result">0</div>
+  </div>
+  <div class="keys" id="keys">
+    <button class="sci" data-k="sin(">sin</button>
+    <button class="sci" data-k="cos(">cos</button>
+    <button class="sci" data-k="tan(">tan</button>
+    <button class="sci" data-k="ln(">ln</button>
+    <button class="sci" data-k="log(">log</button>
+
+    <button class="sci" data-k="sqrt(">√</button>
+    <button class="sci" data-k="^2">x²</button>
+    <button class="sci" data-k="^">xʸ</button>
+    <button class="sci" data-k="!">n!</button>
+    <button class="sci" data-k="1/(">1/x</button>
+
+    <button class="sci" data-k="pi">π</button>
+    <button class="sci" data-k="e">e</button>
+    <button class="fn" data-k="(">(</button>
+    <button class="fn" data-k=")">)</button>
+    <button class="fn" data-k="B">⌫</button>
+
+    <button class="fn" data-k="C">AC</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+    <button class="op" data-k="/">÷</button>
+
+    <button class="fn" data-k="S">±</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+    <button class="op" data-k="*">×</button>
+
+    <button class="fn" data-k="%">%</button>
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+    <button class="op" data-k="-">−</button>
+
+    <button class="fn" data-k="C">C</button>
+    <button data-k="0">0</button><button data-k=".">.</button>
+    <button class="eq" data-k="=">=</button>
+    <button class="op" data-k="+">+</button>
+  </div>
+</div>
+
+<script>
+  const exprEl = document.getElementById('expr');
+  const resEl = document.getElementById('result');
+  const modeBtn = document.getElementById('mode');
+  let expr = '', justEvaluated = false, deg = true;
+
+  // 화면 표시용 변환
+  const show = s => s.replace(/sqrt/g, '√').replace(/pi/g, 'π')
+    .replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−');
+
+  // ---- 안전한 파서 (eval 미사용) ----
+  function tokenize(s) {
+    const t = []; let m;
+    const re = /\s*(\d+\.?\d*|\.\d+|[a-z]+|[-+*\/^()!%])/gy;
+    let pos = 0;
+    while (pos < s.length) {
+      re.lastIndex = pos;
+      m = re.exec(s);
+      if (!m) throw new Error('token');
+      t.push(m[1]); pos = re.lastIndex;
+    }
+    return t;
+  }
+
+  function fact(n) {
+    if (!Number.isInteger(n) || n < 0 || n > 170) throw new Error('fact');
+    let r = 1; for (let i = 2; i <= n; i++) r *= i; return r;
+  }
+
+  function evaluate(src) {
+    // 열린 괄호 자동 닫기
+    const open = (src.match(/\(/g) || []).length - (src.match(/\)/g) || []).length;
+    const t = tokenize(src + ')'.repeat(Math.max(0, open)));
+    let i = 0;
+    const peek = () => t[i], next = () => t[i++];
+    const isNum = x => x !== undefined && /^[\d.]/.test(x);
+    const isWord = x => x !== undefined && /^[a-z]/.test(x);
+
+    const funcs = {
+      sin: x => Math.sin(deg ? x * Math.PI / 180 : x),
+      cos: x => Math.cos(deg ? x * Math.PI / 180 : x),
+      tan: x => Math.tan(deg ? x * Math.PI / 180 : x),
+      ln: Math.log, log: Math.log10, sqrt: Math.sqrt
+    };
+
+    function parseExpr() {
+      let v = parseTerm();
+      while (peek() === '+' || peek() === '-') v = next() === '+' ? v + parseTerm() : v - parseTerm();
+      return v;
+    }
+    function parseTerm() {
+      let v = parseUnary();
+      for (;;) {
+        const p = peek();
+        if (p === '*') { next(); v *= parseUnary(); }
+        else if (p === '/') { next(); v /= parseUnary(); }
+        else if (isNum(p) || isWord(p) || p === '(') v *= parseUnary(); // 암시적 곱셈
+        else return v;
+      }
+    }
+    function parseUnary() {
+      if (peek() === '-') { next(); return -parseUnary(); }
+      if (peek() === '+') { next(); return parseUnary(); }
+      return parsePower();
+    }
+    function parsePower() {
+      const base = parsePostfix();
+      if (peek() === '^') { next(); return Math.pow(base, parseUnary()); }
+      return base;
+    }
+    function parsePostfix() {
+      let v = parsePrimary();
+      while (peek() === '!' || peek() === '%') v = next() === '!' ? fact(v) : v / 100;
+      return v;
+    }
+    function parsePrimary() {
+      const x = next();
+      if (x === undefined) throw new Error('eof');
+      if (isNum(x)) return parseFloat(x);
+      if (x === '(') { const v = parseExpr(); if (next() !== ')') throw new Error('paren'); return v; }
+      if (x === 'pi') return Math.PI;
+      if (x === 'e') return Math.E;
+      if (funcs[x]) {
+        if (next() !== '(') throw new Error('func');
+        const v = parseExpr(); if (next() !== ')') throw new Error('paren');
+        return funcs[x](v);
+      }
+      throw new Error('unexpected');
+    }
+
+    const v = parseExpr();
+    if (i < t.length) throw new Error('trailing');
+    if (!isFinite(v)) throw new Error('range');
+    return Math.abs(v) < 1e-12 ? 0 : +v.toPrecision(12);
+  }
+
+  function update() {
+    exprEl.textContent = show(expr);
+    if (!expr) { resEl.textContent = '0'; return; }
+    try { resEl.textContent = String(evaluate(expr.replace(/[-+*\/^.]+$/, ''))); }
+    catch { /* 입력 중에는 이전 결과 유지 */ }
+  }
+
+  function press(k) {
+    if (k === '=') {
+      try {
+        const v = evaluate(expr);
+        exprEl.textContent = show(expr) + ' =';
+        resEl.textContent = String(v);
+        expr = String(v); justEvaluated = true;
+      } catch { resEl.textContent = '오류'; expr = ''; }
+      return;
+    }
+    if (k === 'C') { expr = ''; justEvaluated = false; }
+    else if (k === 'B') {
+      expr = expr.replace(/(sin\(|cos\(|tan\(|ln\(|log\(|sqrt\(|pi|.)$/, '');
+    }
+    else if (k === 'S') expr = expr.startsWith('-') ? expr.slice(1) : (expr ? '-' + expr : '');
+    else {
+      const isBinOp = '+-*/^'.includes(k);
+      const isPost = k === '!' || k === '%' || k === '^2';
+      // 계산 직후 숫자/함수를 누르면 새로 시작, 연산자는 이어서 계산
+      if (justEvaluated && !isBinOp && !isPost) expr = '';
+      justEvaluated = false;
+      if (isBinOp) {
+        if (!expr && k !== '-') return;
+        if (/[-+*\/^]$/.test(expr) && !/\($/.test(expr)) expr = expr.slice(0, -1);
+      }
+      if ((isPost) && !/[\d)ei]$/.test(expr)) return;
+      if (k === '.') {
+        const last = expr.split(/[^\d.]/).pop();
+        if (last.includes('.')) return;
+        if (!last) expr += '0';
+      }
+      expr += k;
+    }
+    update();
+  }
+
+  document.getElementById('keys').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) press(b.dataset.k);
+  });
+
+  modeBtn.addEventListener('click', () => {
+    deg = !deg; modeBtn.textContent = deg ? 'DEG' : 'RAD'; update();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (/^[0-9+\-*\/.%^!()]$/.test(e.key)) press(e.key);
+    else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); press('='); }
+    else if (e.key === 'Backspace') press('B');
+    else if (e.key === 'Escape') press('C');
+  });
+</script>
+</body>
+</html>

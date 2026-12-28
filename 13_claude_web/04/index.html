@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연봉 실수령액 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="desk">
+  <section class="calc" aria-label="계산기">
+    <h1 class="brand">월급 계산기 <span>KR-2026</span></h1>
+
+    <div class="lcd" role="group" aria-label="입력 항목">
+      <button class="row active" data-field="salary" type="button">
+        <span class="lbl">연봉</span><span class="val"><b id="v-salary">0</b><i>만원</i></span>
+      </button>
+      <button class="row" data-field="nontax" type="button">
+        <span class="lbl">월 비과세</span><span class="val"><b id="v-nontax">0</b><i>만원</i></span>
+      </button>
+      <button class="row" data-field="family" type="button">
+        <span class="lbl">부양가족(본인 포함)</span><span class="val"><b id="v-family">1</b><i>명</i></span>
+      </button>
+      <button class="row" data-field="kids" type="button">
+        <span class="lbl">자녀(8~20세)</span><span class="val"><b id="v-kids">0</b><i>명</i></span>
+      </button>
+    </div>
+
+    <div class="keys" role="group" aria-label="키패드">
+      <button class="key fn" data-act="clear" type="button">C</button>
+      <button class="key fn" data-act="back" type="button" aria-label="지우기">⌫</button>
+      <button class="key fn" data-act="prev" type="button" aria-label="이전 항목">▲</button>
+      <button class="key fn" data-act="next" type="button" aria-label="다음 항목">▼</button>
+
+      <button class="key" data-d="7" type="button">7</button>
+      <button class="key" data-d="8" type="button">8</button>
+      <button class="key" data-d="9" type="button">9</button>
+      <button class="key go" data-act="calc" type="button">계산</button>
+
+      <button class="key" data-d="4" type="button">4</button>
+      <button class="key" data-d="5" type="button">5</button>
+      <button class="key" data-d="6" type="button">6</button>
+
+      <button class="key" data-d="1" type="button">1</button>
+      <button class="key" data-d="2" type="button">2</button>
+      <button class="key" data-d="3" type="button">3</button>
+
+      <button class="key wide" data-d="0" type="button">0</button>
+      <button class="key" data-d="00" type="button">00</button>
+    </div>
+    <p class="hint">키보드: 숫자 · Backspace · ↑↓ 항목 이동 · Enter 계산 · Esc 초기화</p>
+  </section>
+
+  <section class="tape" aria-label="계산 영수증" aria-live="polite">
+    <div class="slot" aria-hidden="true"></div>
+    <div class="paper-wrap">
+      <article class="paper" id="receipt" hidden></article>
+      <p class="empty" id="empty">연봉을 입력하고 <b>계산</b>을 누르면<br>영수증이 나옵니다.</p>
+    </div>
+  </section>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>공학용 계산기</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <main class="calc" aria-label="공학용 계산기">
+      <header class="top">
+        <h1>SCI-CALC <small>공학용</small></h1>
+        <div class="top-btns">
+          <button type="button" id="historyToggle" class="chip" aria-expanded="false" aria-controls="history">기록</button>
+          <button type="button" id="themeToggle" class="chip" aria-label="테마 전환">테마</button>
+        </div>
+      </header>
+
+      <section class="lcd" aria-live="polite">
+        <div class="badges">
+          <span id="modeBadge" class="badge">DEG</span>
+          <span id="errBadge" class="badge err" hidden>ERROR</span>
+        </div>
+        <div id="expr" class="expr" aria-label="수식">0</div>
+        <div id="result" class="result" aria-label="결과">&nbsp;</div>
+        <div id="msg" class="msg">&nbsp;</div>
+      </section>
+
+      <section class="keys" aria-label="키패드">
+        <button type="button" class="key mode" data-act="mode" id="modeKey">DEG<br>RAD</button>
+        <button type="button" class="key fn" data-ins="sin(">sin</button>
+        <button type="button" class="key fn" data-ins="cos(">cos</button>
+        <button type="button" class="key fn" data-ins="tan(">tan</button>
+        <button type="button" class="key fn" data-ins="log(">log</button>
+
+        <button type="button" class="key fn" data-ins="ln(">ln</button>
+        <button type="button" class="key fn" data-ins="asin(">sin⁻¹</button>
+        <button type="button" class="key fn" data-ins="acos(">cos⁻¹</button>
+        <button type="button" class="key fn" data-ins="atan(">tan⁻¹</button>
+        <button type="button" class="key fn" data-ins="√(">√</button>
+
+        <button type="button" class="key fn" data-ins="^">xʸ</button>
+        <button type="button" class="key fn" data-ins="^2">x²</button>
+        <button type="button" class="key fn" data-ins="^(-1)">x⁻¹</button>
+        <button type="button" class="key fn" data-ins="!">n!</button>
+        <button type="button" class="key fn" data-ins="abs(">|x|</button>
+
+        <button type="button" class="key fn" data-ins="π">π</button>
+        <button type="button" class="key fn" data-ins="e">e</button>
+        <button type="button" class="key fn" data-ins="(">(</button>
+        <button type="button" class="key fn" data-ins=")">)</button>
+        <button type="button" class="key fn" data-ins="%">%</button>
+
+        <button type="button" class="key num" data-ins="7">7</button>
+        <button type="button" class="key num" data-ins="8">8</button>
+        <button type="button" class="key num" data-ins="9">9</button>
+        <button type="button" class="key op" data-ins="÷">÷</button>
+        <button type="button" class="key clear" data-act="back" aria-label="지우기">⌫</button>
+
+        <button type="button" class="key num" data-ins="4">4</button>
+        <button type="button" class="key num" data-ins="5">5</button>
+        <button type="button" class="key num" data-ins="6">6</button>
+        <button type="button" class="key op" data-ins="×">×</button>
+        <button type="button" class="key clear" data-act="clear">AC</button>
+
+        <button type="button" class="key num" data-ins="1">1</button>
+        <button type="button" class="key num" data-ins="2">2</button>
+        <button type="button" class="key num" data-ins="3">3</button>
+        <button type="button" class="key op" data-ins="−">−</button>
+        <button type="button" class="key fn" data-act="sign">±</button>
+
+        <button type="button" class="key num" data-ins="0">0</button>
+        <button type="button" class="key num" data-ins=".">.</button>
+        <button type="button" class="key fn" data-act="ans">Ans</button>
+        <button type="button" class="key op" data-ins="+">+</button>
+        <button type="button" class="key eq" data-act="equals">=</button>
+      </section>
+    </main>
+
+    <aside class="history" id="history" aria-label="계산 기록">
+      <div class="history-head">
+        <h2>계산 기록</h2>
+        <button type="button" id="historyClear" class="chip">전체 삭제</button>
+      </div>
+      <ul id="historyList" class="history-list"></ul>
+      <p id="historyEmpty" class="history-empty">아직 계산 기록이 없습니다.</p>
+    </aside>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
